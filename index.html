@@ -1,0 +1,1361 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ระบบจัดการการลางาน</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background-color: #f5f7fa;
+            color: #333;
+            line-height: 1.6;
+            padding: 20px;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+            padding: 20px;
+            background: linear-gradient(135deg, #4b6cb7 0%, #182848 100%);
+            color: white;
+            border-radius: 10px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+        }
+        
+        .header h1 {
+            margin-bottom: 10px;
+            font-size: 2.2rem;
+        }
+        
+        .header p {
+            opacity: 0.9;
+            font-size: 1.1rem;
+        }
+        
+        .container {
+            display: grid;
+            grid-template-columns: 1fr 2fr;
+            gap: 25px;
+        }
+        
+        @media (max-width: 900px) {
+            .container {
+                grid-template-columns: 1fr;
+            }
+        }
+        
+        .card {
+            background: white;
+            border-radius: 10px;
+            padding: 25px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+            margin-bottom: 20px;
+        }
+        
+        .card h2 {
+            color: #2c3e50;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #f0f0f0;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .card h2 i {
+            color: #4b6cb7;
+        }
+        
+        .status-indicator {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 20px;
+            padding: 10px 15px;
+            border-radius: 8px;
+            background-color: #f8f9fa;
+        }
+        
+        .online {
+            color: #27ae60;
+            font-weight: 600;
+        }
+        
+        .offline {
+            color: #e74c3c;
+            font-weight: 600;
+        }
+        
+        .form-group {
+            margin-bottom: 20px;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #2c3e50;
+        }
+        
+        input, select, textarea {
+            width: 100%;
+            padding: 12px 15px;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+            font-size: 16px;
+            transition: border 0.3s;
+        }
+        
+        input:focus, select:focus, textarea:focus {
+            outline: none;
+            border-color: #4b6cb7;
+            box-shadow: 0 0 0 3px rgba(75, 108, 183, 0.2);
+        }
+        
+        .btn {
+            display: inline-block;
+            padding: 12px 24px;
+            background-color: #4b6cb7;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: 600;
+            transition: all 0.3s;
+            text-align: center;
+        }
+        
+        .btn:hover {
+            background-color: #3a5795;
+            transform: translateY(-2px);
+        }
+        
+        .btn-secondary {
+            background-color: #7f8c8d;
+        }
+        
+        .btn-secondary:hover {
+            background-color: #6c7b7d;
+        }
+        
+        .btn-success {
+            background-color: #27ae60;
+        }
+        
+        .btn-success:hover {
+            background-color: #219653;
+        }
+        
+        .btn-danger {
+            background-color: #e74c3c;
+        }
+        
+        .btn-danger:hover {
+            background-color: #c0392b;
+        }
+        
+        .btn-group {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+        
+        .leaves-list {
+            max-height: 500px;
+            overflow-y: auto;
+        }
+        
+        .leave-item {
+            background-color: #f8f9fa;
+            border-radius: 8px;
+            padding: 15px;
+            margin-bottom: 15px;
+            border-left: 4px solid #4b6cb7;
+            transition: all 0.3s;
+        }
+        
+        .leave-item:hover {
+            background-color: #edf2f7;
+            transform: translateX(5px);
+        }
+        
+        .leave-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+        
+        .leave-title {
+            font-weight: 600;
+            color: #2c3e50;
+            font-size: 18px;
+        }
+        
+        .leave-type {
+            display: inline-block;
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+        
+        .sick-leave {
+            background-color: #ffeaa7;
+            color: #e17055;
+        }
+        
+        .vacation-leave {
+            background-color: #a29bfe;
+            color: #2d3436;
+        }
+        
+        .personal-leave {
+            background-color: #fd79a8;
+            color: white;
+        }
+        
+        .business-leave {
+            background-color: #55efc4;
+            color: #2d3436;
+        }
+        
+        .leave-dates {
+            color: #636e72;
+            font-size: 14px;
+            margin-bottom: 8px;
+        }
+        
+        .leave-actions {
+            display: flex;
+            gap: 8px;
+            margin-top: 12px;
+        }
+        
+        .action-btn {
+            padding: 6px 12px;
+            font-size: 14px;
+            border-radius: 4px;
+            border: none;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+        
+        .no-data {
+            text-align: center;
+            color: #7f8c8d;
+            padding: 30px;
+            font-style: italic;
+        }
+        
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.5);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .modal-content {
+            background-color: white;
+            padding: 30px;
+            border-radius: 10px;
+            width: 90%;
+            max-width: 500px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+        }
+        
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+        
+        .close-modal {
+            background: none;
+            border: none;
+            font-size: 24px;
+            cursor: pointer;
+            color: #7f8c8d;
+        }
+        
+        .footer {
+            text-align: center;
+            margin-top: 40px;
+            padding: 20px;
+            color: #7f8c8d;
+            font-size: 14px;
+        }
+        
+        .form-actions {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 25px;
+        }
+        
+        .status-badge {
+            display: inline-block;
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+        
+        .pending {
+            background-color: #fdcb6e;
+            color: #2d3436;
+        }
+        
+        .approved {
+            background-color: #00b894;
+            color: white;
+        }
+        
+        .rejected {
+            background-color: #d63031;
+            color: white;
+        }
+        
+        .sync-indicator {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 14px;
+        }
+        
+        .sync-btn {
+            background-color: #3498db;
+        }
+        
+        .sync-btn:hover {
+            background-color: #2980b9;
+        }
+        
+        .spinner {
+            border: 3px solid rgba(255, 255, 255, 0.3);
+            border-top: 3px solid white;
+            border-radius: 50%;
+            width: 20px;
+            height: 20px;
+            animation: spin 1s linear infinite;
+            display: none;
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1><i class="fas fa-calendar-alt"></i> ระบบจัดการการลางาน</h1>
+        <p>ระบบ CRUD สำหรับจัดการการลางาน พร้อมรองรับการทำงานออฟไลน์และการส่งออกเป็น PDF</p>
+    </div>
+    
+    <div class="status-indicator card">
+        <div>
+            <span>สถานะการเชื่อมต่อ: </span>
+            <span id="connection-status" class="online">ออนไลน์</span>
+            <div id="offline-message" style="display: none; color: #e74c3c; font-size: 14px; margin-top: 5px;">
+                <i class="fas fa-exclamation-triangle"></i> คุณกำลังทำงานในโหมดออฟไลน์ การเปลี่ยนแปลงจะถูกบันทึกไว้ชั่วคราว
+            </div>
+        </div>
+        <div class="sync-indicator">
+            <span id="pending-changes" style="display: none;">มีข้อมูลที่ยังไม่ได้ซิงค์: <span id="pending-count">0</span> รายการ</span>
+            <button id="sync-btn" class="btn sync-btn" style="display: none;">
+                <i class="fas fa-sync-alt"></i> ซิงค์ข้อมูล
+            </button>
+            <div id="sync-spinner" class="spinner"></div>
+        </div>
+    </div>
+    
+    <div class="container">
+        <div>
+            <div class="card">
+                <h2><i class="fas fa-file-alt"></i> แบบฟอร์มการลางาน</h2>
+                <form id="leave-form">
+                    <div class="form-group">
+                        <label for="employee-name"><i class="fas fa-user"></i> ชื่อ-นามสกุล</label>
+                        <input type="text" id="employee-name" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="employee-id"><i class="fas fa-id-badge"></i> รหัสพนักงาน</label>
+                        <input type="text" id="employee-id" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="leave-type"><i class="fas fa-tags"></i> ประเภทการลา</label>
+                        <select id="leave-type" required>
+                            <option value="">-- กรุณาเลือกประเภท --</option>
+                            <option value="sick">ลาป่วย</option>
+                            <option value="vacation">ลาพักร้อน</option>
+                            <option value="personal">ลากิจส่วนตัว</option>
+                            <option value="business">ลากิจธุรกิจ</option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="start-date"><i class="fas fa-calendar-day"></i> วันที่เริ่มลา</label>
+                        <input type="date" id="start-date" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="end-date"><i class="fas fa-calendar-day"></i> วันที่สิ้นสุดการลา</label>
+                        <input type="date" id="end-date" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="days-count"><i class="fas fa-calculator"></i> จำนวนวันลา</label>
+                        <input type="number" id="days-count" min="1" value="1" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="reason"><i class="fas fa-comment"></i> เหตุผลการลา</label>
+                        <textarea id="reason" rows="4" required></textarea>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="status"><i class="fas fa-info-circle"></i> สถานะ</label>
+                        <select id="status">
+                            <option value="pending">รอการอนุมัติ</option>
+                            <option value="approved">อนุมัติแล้ว</option>
+                            <option value="rejected">ไม่อนุมัติ</option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-actions">
+                        <button type="button" id="clear-btn" class="btn btn-secondary">
+                            <i class="fas fa-broom"></i> ล้างฟอร์ม
+                        </button>
+                        <button type="submit" id="submit-btn" class="btn btn-success">
+                            <i class="fas fa-plus"></i> บันทึกการลา
+                        </button>
+                    </div>
+                </form>
+            </div>
+            
+            <div class="card">
+                <h2><i class="fas fa-cogs"></i> การตั้งค่า</h2>
+                <div class="btn-group">
+                    <button id="toggle-db-btn" class="btn">
+                        <i class="fas fa-database"></i> เปิด/ปิดการเชื่อมต่อฐานข้อมูล
+                    </button>
+                    <button id="clear-local-btn" class="btn btn-danger">
+                        <i class="fas fa-trash"></i> ล้างข้อมูลท้องถิ่น
+                    </button>
+                </div>
+                <div style="margin-top: 20px; font-size: 14px; color: #7f8c8d;">
+                    <p><i class="fas fa-info-circle"></i> ระบบสามารถทำงานได้ทั้งออนไลน์และออฟไลน์</p>
+                    <p><i class="fas fa-download"></i> ข้อมูลจะถูกซิงค์เมื่อกลับมาออนไลน์</p>
+                </div>
+            </div>
+        </div>
+        
+        <div>
+            <div class="card">
+                <h2><i class="fas fa-list"></i> รายการลางาน</h2>
+                <div id="leaves-container" class="leaves-list">
+                    <!-- รายการลางานจะแสดงที่นี่ -->
+                    <div class="no-data">
+                        <i class="fas fa-clipboard-list fa-2x" style="margin-bottom: 10px;"></i>
+                        <p>ยังไม่มีรายการลางาน</p>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="card">
+                <h2><i class="fas fa-file-pdf"></i> การส่งออกข้อมูล</h2>
+                <div class="btn-group">
+                    <button id="export-pdf-btn" class="btn">
+                        <i class="fas fa-file-pdf"></i> ส่งออกเป็น PDF
+                    </button>
+                    <button id="export-all-pdf-btn" class="btn">
+                        <i class="fas fa-file-archive"></i> ส่งออกรายการทั้งหมด
+                    </button>
+                </div>
+                <p style="margin-top: 15px; font-size: 14px; color: #7f8c8d;">
+                    <i class="fas fa-lightbulb"></i> สามารถส่งออกใบลางานเป็นไฟล์ PDF ได้ทั้งรายการเดียวและทั้งหมด
+                </p>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Modal สำหรับแก้ไขข้อมูล -->
+    <div id="edit-modal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2><i class="fas fa-edit"></i> แก้ไขข้อมูลการลา</h2>
+                <button class="close-modal">&times;</button>
+            </div>
+            <form id="edit-form">
+                <input type="hidden" id="edit-id">
+                <div class="form-group">
+                    <label for="edit-employee-name">ชื่อ-นามสกุล</label>
+                    <input type="text" id="edit-employee-name" required>
+                </div>
+                
+                <div class="form-group">
+                    <label for="edit-employee-id">รหัสพนักงาน</label>
+                    <input type="text" id="edit-employee-id" required>
+                </div>
+                
+                <div class="form-group">
+                    <label for="edit-leave-type">ประเภทการลา</label>
+                    <select id="edit-leave-type" required>
+                        <option value="sick">ลาป่วย</option>
+                        <option value="vacation">ลาพักร้อน</option>
+                        <option value="personal">ลากิจส่วนตัว</option>
+                        <option value="business">ลากิจธุรกิจ</option>
+                    </select>
+                </div>
+                
+                <div class="form-group">
+                    <label for="edit-start-date">วันที่เริ่มลา</label>
+                    <input type="date" id="edit-start-date" required>
+                </div>
+                
+                <div class="form-group">
+                    <label for="edit-end-date">วันที่สิ้นสุดการลา</label>
+                    <input type="date" id="edit-end-date" required>
+                </div>
+                
+                <div class="form-group">
+                    <label for="edit-days-count">จำนวนวันลา</label>
+                    <input type="number" id="edit-days-count" min="1" required>
+                </div>
+                
+                <div class="form-group">
+                    <label for="edit-reason">เหตุผลการลา</label>
+                    <textarea id="edit-reason" rows="3" required></textarea>
+                </div>
+                
+                <div class="form-group">
+                    <label for="edit-status">สถานะ</label>
+                    <select id="edit-status">
+                        <option value="pending">รอการอนุมัติ</option>
+                        <option value="approved">อนุมัติแล้ว</option>
+                        <option value="rejected">ไม่อนุมัติ</option>
+                    </select>
+                </div>
+                
+                <div class="form-actions">
+                    <button type="button" class="btn btn-secondary close-modal">ยกเลิก</button>
+                    <button type="submit" class="btn btn-success">บันทึกการแก้ไข</button>
+                </div>
+            </form>
+        </div>
+    </div>
+    
+    <div class="footer">
+        <p>ระบบจัดการการลางาน | พัฒนาด้วย HTML, JavaScript และ Firebase Realtime Database</p>
+        <p>สามารถใช้งานได้ทั้งออนไลน์และออฟไลน์</p>
+    </div>
+
+    <!-- สคริปต์ Firebase และ jsPDF -->
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-database-compat.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    
+    <script>
+        // ฟังก์ชันยูทิลิตี้
+        const utils = {
+            formatDate: (dateString) => {
+                const options = { year: 'numeric', month: 'long', day: 'numeric' };
+                return new Date(dateString).toLocaleDateString('th-TH', options);
+            },
+            
+            getLeaveTypeText: (type) => {
+                const types = {
+                    'sick': 'ลาป่วย',
+                    'vacation': 'ลาพักร้อน',
+                    'personal': 'ลากิจส่วนตัว',
+                    'business': 'ลากิจธุรกิจ'
+                };
+                return types[type] || type;
+            },
+            
+            getStatusText: (status) => {
+                const statuses = {
+                    'pending': 'รอการอนุมัติ',
+                    'approved': 'อนุมัติแล้ว',
+                    'rejected': 'ไม่อนุมัติ'
+                };
+                return statuses[status] || status;
+            },
+            
+            getStatusClass: (status) => {
+                const classes = {
+                    'pending': 'pending',
+                    'approved': 'approved',
+                    'rejected': 'rejected'
+                };
+                return classes[status] || '';
+            },
+            
+            getLeaveTypeClass: (type) => {
+                const classes = {
+                    'sick': 'sick-leave',
+                    'vacation': 'vacation-leave',
+                    'personal': 'personal-leave',
+                    'business': 'business-leave'
+                };
+                return classes[type] || '';
+            },
+            
+            generateId: () => {
+                return Date.now().toString(36) + Math.random().toString(36).substr(2);
+            }
+        };
+        
+        // คอนฟิก Firebase
+        const firebaseConfig = {
+            apiKey: "AIzaSyCg2JZwK-e8d3S6QqXj2H2MlqB5NkYqF7M",
+            authDomain: "leave-management-demo.firebaseapp.com",
+            databaseURL: "https://leave-management-demo-default-rtdb.asia-southeast1.firebasedatabase.app",
+            projectId: "leave-management-demo",
+            storageBucket: "leave-management-demo.appspot.com",
+            messagingSenderId: "123456789012",
+            appId: "1:123456789012:web:abcdef1234567890"
+        };
+        
+        // ระบบจัดการฐานข้อมูล
+        class DatabaseManager {
+            constructor() {
+                this.dbConnected = false;
+                this.pendingChanges = [];
+                this.initFirebase();
+                this.initLocalStorage();
+                this.setupConnectionListeners();
+            }
+            
+            initFirebase() {
+                try {
+                    // พยายามเชื่อมต่อกับ Firebase
+                    firebase.initializeApp(firebaseConfig);
+                    this.database = firebase.database();
+                    this.dbConnected = true;
+                    console.log("Firebase initialized successfully");
+                } catch (error) {
+                    console.log("Firebase initialization failed, using localStorage only");
+                    this.dbConnected = false;
+                }
+            }
+            
+            initLocalStorage() {
+                // ตรวจสอบว่ามีข้อมูลใน localStorage หรือไม่
+                if (!localStorage.getItem('leaveRequests')) {
+                    localStorage.setItem('leaveRequests', JSON.stringify([]));
+                }
+                
+                if (!localStorage.getItem('pendingChanges')) {
+                    localStorage.setItem('pendingChanges', JSON.stringify([]));
+                }
+            }
+            
+            setupConnectionListeners() {
+                // ตรวจสอบสถานะการเชื่อมต่อ
+                window.addEventListener('online', () => {
+                    this.updateConnectionStatus(true);
+                    this.syncPendingChanges();
+                });
+                
+                window.addEventListener('offline', () => {
+                    this.updateConnectionStatus(false);
+                });
+                
+                // ตรวจสอบสถานะเริ่มต้น
+                this.updateConnectionStatus(navigator.onLine);
+            }
+            
+            updateConnectionStatus(isOnline) {
+                const statusElement = document.getElementById('connection-status');
+                const offlineMessage = document.getElementById('offline-message');
+                const syncBtn = document.getElementById('sync-btn');
+                const pendingChanges = document.getElementById('pending-changes');
+                
+                if (isOnline && this.dbConnected) {
+                    statusElement.textContent = "ออนไลน์";
+                    statusElement.className = "online";
+                    offlineMessage.style.display = "none";
+                } else {
+                    statusElement.textContent = "ออฟไลน์";
+                    statusElement.className = "offline";
+                    offlineMessage.style.display = "block";
+                }
+                
+                // แสดงปุ่มซิงค์หากมีข้อมูลที่ยังไม่ได้ซิงค์
+                const pendingCount = this.getPendingChangesCount();
+                if (pendingCount > 0) {
+                    syncBtn.style.display = "inline-block";
+                    pendingChanges.style.display = "inline-block";
+                    document.getElementById('pending-count').textContent = pendingCount;
+                } else {
+                    syncBtn.style.display = "none";
+                    pendingChanges.style.display = "none";
+                }
+            }
+            
+            // CRUD Operations
+            
+            async createLeave(leaveData) {
+                const id = utils.generateId();
+                const newLeave = {
+                    id,
+                    ...leaveData,
+                    createdAt: new Date().toISOString(),
+                    updatedAt: new Date().toISOString()
+                };
+                
+                if (this.dbConnected && navigator.onLine) {
+                    // บันทึกลง Firebase
+                    try {
+                        await this.database.ref('leaves/' + id).set(newLeave);
+                        console.log("Leave saved to Firebase");
+                    } catch (error) {
+                        console.error("Error saving to Firebase:", error);
+                        // หากบันทึก Firebase ไม่สำเร็จ ให้บันทึกลง localStorage
+                        this.saveToLocalStorage(newLeave);
+                        this.addPendingChange({ type: 'create', data: newLeave });
+                    }
+                } else {
+                    // บันทึกลง localStorage
+                    this.saveToLocalStorage(newLeave);
+                    this.addPendingChange({ type: 'create', data: newLeave });
+                }
+                
+                return newLeave;
+            }
+            
+            async updateLeave(id, updatedData) {
+                const updatedLeave = {
+                    ...updatedData,
+                    updatedAt: new Date().toISOString()
+                };
+                
+                if (this.dbConnected && navigator.onLine) {
+                    try {
+                        await this.database.ref('leaves/' + id).update(updatedLeave);
+                        console.log("Leave updated in Firebase");
+                        // อัพเดทใน localStorage ด้วย
+                        this.updateLocalStorage(id, updatedLeave);
+                    } catch (error) {
+                        console.error("Error updating in Firebase:", error);
+                        this.updateLocalStorage(id, updatedLeave);
+                        this.addPendingChange({ type: 'update', id, data: updatedLeave });
+                    }
+                } else {
+                    this.updateLocalStorage(id, updatedLeave);
+                    this.addPendingChange({ type: 'update', id, data: updatedLeave });
+                }
+                
+                return { id, ...updatedLeave };
+            }
+            
+            async deleteLeave(id) {
+                if (this.dbConnected && navigator.onLine) {
+                    try {
+                        await this.database.ref('leaves/' + id).remove();
+                        console.log("Leave deleted from Firebase");
+                        // ลบจาก localStorage ด้วย
+                        this.deleteFromLocalStorage(id);
+                    } catch (error) {
+                        console.error("Error deleting from Firebase:", error);
+                        this.deleteFromLocalStorage(id);
+                        this.addPendingChange({ type: 'delete', id });
+                    }
+                } else {
+                    this.deleteFromLocalStorage(id);
+                    this.addPendingChange({ type: 'delete', id });
+                }
+            }
+            
+            async getAllLeaves() {
+                let leaves = [];
+                
+                // อ่านจาก localStorage เสมอ
+                leaves = this.getFromLocalStorage();
+                
+                // ถ้าออนไลน์และเชื่อมต่อ Firebase ให้ดึงข้อมูลจาก Firebase ด้วย
+                if (this.dbConnected && navigator.onLine) {
+                    try {
+                        const snapshot = await this.database.ref('leaves').once('value');
+                        const firebaseLeaves = snapshot.val() || {};
+                        
+                        // รวมข้อมูลจาก Firebase กับ localStorage
+                        const firebaseLeavesArray = Object.keys(firebaseLeaves).map(key => firebaseLeaves[key]);
+                        
+                        // รวมข้อมูล โดยให้ข้อมูลจาก Firebase มีความสำคัญกว่า
+                        leaves = this.mergeLeaves(leaves, firebaseLeavesArray);
+                        
+                        // บันทึกข้อมูลที่ merge แล้วลง localStorage
+                        localStorage.setItem('leaveRequests', JSON.stringify(leaves));
+                    } catch (error) {
+                        console.error("Error fetching from Firebase:", error);
+                    }
+                }
+                
+                return leaves;
+            }
+            
+            // LocalStorage Operations
+            
+            saveToLocalStorage(leave) {
+                const leaves = this.getFromLocalStorage();
+                leaves.push(leave);
+                localStorage.setItem('leaveRequests', JSON.stringify(leaves));
+            }
+            
+            updateLocalStorage(id, updatedData) {
+                const leaves = this.getFromLocalStorage();
+                const index = leaves.findIndex(leave => leave.id === id);
+                if (index !== -1) {
+                    leaves[index] = { ...leaves[index], ...updatedData };
+                    localStorage.setItem('leaveRequests', JSON.stringify(leaves));
+                }
+            }
+            
+            deleteFromLocalStorage(id) {
+                const leaves = this.getFromLocalStorage();
+                const filteredLeaves = leaves.filter(leave => leave.id !== id);
+                localStorage.setItem('leaveRequests', JSON.stringify(filteredLeaves));
+            }
+            
+            getFromLocalStorage() {
+                const leaves = localStorage.getItem('leaveRequests');
+                return leaves ? JSON.parse(leaves) : [];
+            }
+            
+            // Pending Changes Management
+            
+            addPendingChange(change) {
+                const pendingChanges = this.getPendingChanges();
+                pendingChanges.push(change);
+                localStorage.setItem('pendingChanges', JSON.stringify(pendingChanges));
+                this.updateConnectionStatus(navigator.onLine);
+            }
+            
+            getPendingChanges() {
+                const pendingChanges = localStorage.getItem('pendingChanges');
+                return pendingChanges ? JSON.parse(pendingChanges) : [];
+            }
+            
+            getPendingChangesCount() {
+                return this.getPendingChanges().length;
+            }
+            
+            clearPendingChanges() {
+                localStorage.setItem('pendingChanges', JSON.stringify([]));
+                this.updateConnectionStatus(navigator.onLine);
+            }
+            
+            // Sync pending changes with Firebase
+            async syncPendingChanges() {
+                if (!this.dbConnected || !navigator.onLine) return;
+                
+                const pendingChanges = this.getPendingChanges();
+                if (pendingChanges.length === 0) return;
+                
+                const syncSpinner = document.getElementById('sync-spinner');
+                const syncBtn = document.getElementById('sync-btn');
+                
+                syncSpinner.style.display = "inline-block";
+                syncBtn.disabled = true;
+                
+                try {
+                    for (const change of pendingChanges) {
+                        if (change.type === 'create') {
+                            await this.database.ref('leaves/' + change.data.id).set(change.data);
+                        } else if (change.type === 'update') {
+                            await this.database.ref('leaves/' + change.id).update(change.data);
+                        } else if (change.type === 'delete') {
+                            await this.database.ref('leaves/' + change.id).remove();
+                        }
+                    }
+                    
+                    // ล้าง pending changes หลังจากซิงค์สำเร็จ
+                    this.clearPendingChanges();
+                    console.log("All pending changes synced successfully");
+                    
+                    // โหลดข้อมูลใหม่จาก Firebase
+                    await leaveManager.loadLeaves();
+                } catch (error) {
+                    console.error("Error syncing pending changes:", error);
+                } finally {
+                    syncSpinner.style.display = "none";
+                    syncBtn.disabled = false;
+                }
+            }
+            
+            // Merge leaves from localStorage and Firebase
+            mergeLeaves(localLeaves, firebaseLeaves) {
+                const merged = [...localLeaves];
+                
+                for (const firebaseLeave of firebaseLeaves) {
+                    const existingIndex = merged.findIndex(localLeave => localLeave.id === firebaseLeave.id);
+                    
+                    if (existingIndex !== -1) {
+                        // ถ้ามีข้อมูลทั้งใน local และ firebase ให้ใช้ข้อมูลจาก firebase
+                        merged[existingIndex] = firebaseLeave;
+                    } else {
+                        // ถ้ามีข้อมูลใน firebase แต่ไม่มีใน local ให้เพิ่ม
+                        merged.push(firebaseLeave);
+                    }
+                }
+                
+                // เรียงลำดับตามวันที่สร้าง
+                return merged.sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
+            }
+            
+            toggleDatabaseConnection() {
+                this.dbConnected = !this.dbConnected;
+                alert(`การเชื่อมต่อฐานข้อมูลถูก ${this.dbConnected ? 'เปิด' : 'ปิด'} ใช้งานแล้ว`);
+                this.updateConnectionStatus(navigator.onLine);
+                
+                // หากเปิดการเชื่อมต่อใหม่ ให้ซิงค์ข้อมูล
+                if (this.dbConnected && navigator.onLine) {
+                    this.syncPendingChanges();
+                }
+            }
+            
+            clearLocalData() {
+                if (confirm("คุณแน่ใจหรือไม่ว่าต้องการล้างข้อมูลทั้งหมดในเครื่อง? การกระทำนี้ไม่สามารถย้อนกลับได้")) {
+                    localStorage.removeItem('leaveRequests');
+                    localStorage.removeItem('pendingChanges');
+                    this.initLocalStorage();
+                    leaveManager.loadLeaves();
+                    alert("ล้างข้อมูลท้องถิ่นเรียบร้อยแล้ว");
+                }
+            }
+        }
+        
+        // ระบบจัดการการลางาน
+        class LeaveManager {
+            constructor(databaseManager) {
+                this.dbManager = databaseManager;
+                this.leaves = [];
+                this.currentEditId = null;
+                this.initEventListeners();
+                this.loadLeaves();
+            }
+            
+            initEventListeners() {
+                // ฟอร์มเพิ่มการลา
+                document.getElementById('leave-form').addEventListener('submit', (e) => {
+                    e.preventDefault();
+                    this.handleSubmit();
+                });
+                
+                // ปุ่มล้างฟอร์ม
+                document.getElementById('clear-btn').addEventListener('click', () => {
+                    this.clearForm();
+                });
+                
+                // ปุ่มส่งออก PDF
+                document.getElementById('export-pdf-btn').addEventListener('click', () => {
+                    this.exportSamplePDF();
+                });
+                
+                // ปุ่มส่งออกรายการทั้งหมด
+                document.getElementById('export-all-pdf-btn').addEventListener('click', () => {
+                    this.exportAllPDF();
+                });
+                
+                // ปุ่มเปิด/ปิดการเชื่อมต่อฐานข้อมูล
+                document.getElementById('toggle-db-btn').addEventListener('click', () => {
+                    this.dbManager.toggleDatabaseConnection();
+                });
+                
+                // ปุ่มล้างข้อมูลท้องถิ่น
+                document.getElementById('clear-local-btn').addEventListener('click', () => {
+                    this.dbManager.clearLocalData();
+                });
+                
+                // ปุ่มซิงค์ข้อมูล
+                document.getElementById('sync-btn').addEventListener('click', () => {
+                    this.dbManager.syncPendingChanges();
+                });
+                
+                // Modal events
+                document.querySelectorAll('.close-modal').forEach(btn => {
+                    btn.addEventListener('click', () => {
+                        document.getElementById('edit-modal').style.display = 'none';
+                    });
+                });
+                
+                // ฟอร์มแก้ไขข้อมูล
+                document.getElementById('edit-form').addEventListener('submit', (e) => {
+                    e.preventDefault();
+                    this.handleEditSubmit();
+                });
+                
+                // ปิด modal เมื่อคลิกนอกพื้นที่
+                window.addEventListener('click', (e) => {
+                    const modal = document.getElementById('edit-modal');
+                    if (e.target === modal) {
+                        modal.style.display = 'none';
+                    }
+                });
+                
+                // คำนวณจำนวนวันลาเมื่อเลือกวันที่
+                document.getElementById('start-date').addEventListener('change', this.calculateDays.bind(this));
+                document.getElementById('end-date').addEventListener('change', this.calculateDays.bind(this));
+                
+                // สำหรับการแก้ไข
+                document.getElementById('edit-start-date').addEventListener('change', () => this.calculateEditDays());
+                document.getElementById('edit-end-date').addEventListener('change', () => this.calculateEditDays());
+            }
+            
+            calculateDays() {
+                const startDate = document.getElementById('start-date').value;
+                const endDate = document.getElementById('end-date').value;
+                
+                if (startDate && endDate) {
+                    const start = new Date(startDate);
+                    const end = new Date(endDate);
+                    
+                    if (end >= start) {
+                        const diffTime = Math.abs(end - start);
+                        const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24)) + 1;
+                        document.getElementById('days-count').value = diffDays;
+                    }
+                }
+            }
+            
+            calculateEditDays() {
+                const startDate = document.getElementById('edit-start-date').value;
+                const endDate = document.getElementById('edit-end-date').value;
+                
+                if (startDate && endDate) {
+                    const start = new Date(startDate);
+                    const end = new Date(endDate);
+                    
+                    if (end >= start) {
+                        const diffTime = Math.abs(end - start);
+                        const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24)) + 1;
+                        document.getElementById('edit-days-count').value = diffDays;
+                    }
+                }
+            }
+            
+            async handleSubmit() {
+                const leaveData = {
+                    employeeName: document.getElementById('employee-name').value,
+                    employeeId: document.getElementById('employee-id').value,
+                    leaveType: document.getElementById('leave-type').value,
+                    startDate: document.getElementById('start-date').value,
+                    endDate: document.getElementById('end-date').value,
+                    daysCount: parseInt(document.getElementById('days-count').value),
+                    reason: document.getElementById('reason').value,
+                    status: document.getElementById('status').value
+                };
+                
+                const newLeave = await this.dbManager.createLeave(leaveData);
+                this.leaves.unshift(newLeave);
+                this.renderLeaves();
+                this.clearForm();
+                
+                alert("บันทึกข้อมูลการลาสำเร็จแล้ว!");
+            }
+            
+            clearForm() {
+                document.getElementById('leave-form').reset();
+                document.getElementById('days-count').value = 1;
+            }
+            
+            async loadLeaves() {
+                this.leaves = await this.dbManager.getAllLeaves();
+                this.renderLeaves();
+            }
+            
+            renderLeaves() {
+                const container = document.getElementById('leaves-container');
+                
+                if (this.leaves.length === 0) {
+                    container.innerHTML = `
+                        <div class="no-data">
+                            <i class="fas fa-clipboard-list fa-2x" style="margin-bottom: 10px;"></i>
+                            <p>ยังไม่มีรายการลางาน</p>
+                        </div>
+                    `;
+                    return;
+                }
+                
+                container.innerHTML = this.leaves.map(leave => `
+                    <div class="leave-item" data-id="${leave.id}">
+                        <div class="leave-header">
+                            <div class="leave-title">${leave.employeeName} (${leave.employeeId})</div>
+                            <div>
+                                <span class="leave-type ${utils.getLeaveTypeClass(leave.leaveType)}">
+                                    ${utils.getLeaveTypeText(leave.leaveType)}
+                                </span>
+                                <span class="status-badge ${utils.getStatusClass(leave.status)}" style="margin-left: 8px;">
+                                    ${utils.getStatusText(leave.status)}
+                                </span>
+                            </div>
+                        </div>
+                        <div class="leave-dates">
+                            <i class="far fa-calendar"></i> ${utils.formatDate(leave.startDate)} - ${utils.formatDate(leave.endDate)} 
+                            (${leave.daysCount} วัน)
+                        </div>
+                        <div style="margin-bottom: 8px;">
+                            <strong>เหตุผล:</strong> ${leave.reason}
+                        </div>
+                        <div class="leave-actions">
+                            <button class="action-btn btn" onclick="leaveManager.editLeave('${leave.id}')">
+                                <i class="fas fa-edit"></i> แก้ไข
+                            </button>
+                            <button class="action-btn btn btn-danger" onclick="leaveManager.deleteLeave('${leave.id}')">
+                                <i class="fas fa-trash"></i> ลบ
+                            </button>
+                            <button class="action-btn btn btn-secondary" onclick="leaveManager.exportSinglePDF('${leave.id}')">
+                                <i class="fas fa-file-pdf"></i> PDF
+                            </button>
+                        </div>
+                    </div>
+                `).join('');
+            }
+            
+            editLeave(id) {
+                const leave = this.leaves.find(l => l.id === id);
+                if (!leave) return;
+                
+                this.currentEditId = id;
+                
+                // เติมข้อมูลในฟอร์มแก้ไข
+                document.getElementById('edit-id').value = leave.id;
+                document.getElementById('edit-employee-name').value = leave.employeeName;
+                document.getElementById('edit-employee-id').value = leave.employeeId;
+                document.getElementById('edit-leave-type').value = leave.leaveType;
+                document.getElementById('edit-start-date').value = leave.startDate;
+                document.getElementById('edit-end-date').value = leave.endDate;
+                document.getElementById('edit-days-count').value = leave.daysCount;
+                document.getElementById('edit-reason').value = leave.reason;
+                document.getElementById('edit-status').value = leave.status;
+                
+                // แสดง modal
+                document.getElementById('edit-modal').style.display = 'flex';
+            }
+            
+            async handleEditSubmit() {
+                const updatedData = {
+                    employeeName: document.getElementById('edit-employee-name').value,
+                    employeeId: document.getElementById('edit-employee-id').value,
+                    leaveType: document.getElementById('edit-leave-type').value,
+                    startDate: document.getElementById('edit-start-date').value,
+                    endDate: document.getElementById('edit-end-date').value,
+                    daysCount: parseInt(document.getElementById('edit-days-count').value),
+                    reason: document.getElementById('edit-reason').value,
+                    status: document.getElementById('edit-status').value
+                };
+                
+                await this.dbManager.updateLeave(this.currentEditId, updatedData);
+                
+                // อัพเดทข้อมูลในอาร์เรย์
+                const index = this.leaves.findIndex(l => l.id === this.currentEditId);
+                if (index !== -1) {
+                    this.leaves[index] = { ...this.leaves[index], ...updatedData };
+                }
+                
+                this.renderLeaves();
+                document.getElementById('edit-modal').style.display = 'none';
+                alert("แก้ไขข้อมูลการลาสำเร็จแล้ว!");
+            }
+            
+            async deleteLeave(id) {
+                if (!confirm("คุณแน่ใจหรือไม่ว่าต้องการลบรายการลานี้?")) return;
+                
+                await this.dbManager.deleteLeave(id);
+                this.leaves = this.leaves.filter(l => l.id !== id);
+                this.renderLeaves();
+                alert("ลบรายการลาสำเร็จแล้ว!");
+            }
+            
+            // ฟังก์ชันสร้าง PDF
+            
+            exportSamplePDF() {
+                const { jsPDF } = window.jspdf;
+                const doc = new jsPDF();
+                
+                // หัวกระดาษ
+                doc.setFontSize(20);
+                doc.text("ใบขอลา", 105, 20, { align: 'center' });
+                
+                doc.setFontSize(12);
+                doc.text("บริษัท XYZ จำกัด", 105, 30, { align: 'center' });
+                doc.text("แบบฟอร์มขอลางาน", 105, 36, { align: 'center' });
+                
+                // ข้อมูลตัวอย่าง
+                doc.setFontSize(11);
+                doc.text("ชื่อ-นามสกุล: นายสมชาย ใจดี", 20, 50);
+                doc.text("รหัสพนักงาน: EMP001", 20, 58);
+                doc.text("ตำแหน่ง: พนักงานขาย", 20, 66);
+                doc.text("แผนก: การตลาด", 20, 74);
+                doc.text("วันที่เริ่มลา: 15 สิงหาคม 2566", 20, 82);
+                doc.text("วันที่สิ้นสุดการลา: 17 สิงหาคม 2566", 20, 90);
+                doc.text("จำนวนวันลา: 3 วัน", 20, 98);
+                doc.text("ประเภทการลา: ลาป่วย", 20, 106);
+                doc.text("เหตุผลการลา: มีอาการไข้หวัด ไม่สบาย", 20, 114);
+                
+                // ลายเซ็น
+                doc.text("ลายเซ็นผู้ขออนุมัติ:", 30, 140);
+                doc.text("...................................................", 30, 150);
+                
+                doc.text("ลายเซ็นผู้อนุมัติ:", 130, 140);
+                doc.text("...................................................", 130, 150);
+                
+                doc.text("(นายสมชาย ใจดี)", 30, 160);
+                doc.text("(นางสมหญิง ใจกว้าง)", 130, 160);
+                
+                doc.text("วันที่ขออนุมัติ: 10 สิงหาคม 2566", 20, 180);
+                doc.text("สถานะ: รอการอนุมัติ", 20, 188);
+                
+                // บันทึกเป็นไฟล์
+                doc.save('ใบขอลา-ตัวอย่าง.pdf');
+            }
+            
+            exportAllPDF() {
+                if (this.leaves.length === 0) {
+                    alert("ไม่มีข้อมูลการลาที่จะส่งออก");
+                    return;
+                }
+                
+                const { jsPDF } = window.jspdf;
+                const doc = new jsPDF();
+                
+                let yPosition = 20;
+                let page = 1;
+                
+                // หัวกระดาษสำหรับแต่ละหน้า
+                const addHeader = () => {
+                    doc.setFontSize(16);
+                    doc.text("รายงานการลางาทั้งหมด", 105, 10, { align: 'center' });
+                    doc.setFontSize(10);
+                    doc.text(`หน้า ${page}`, 195, 10, { align: 'right' });
+                    doc.line(20, 15, 190, 15);
+                    yPosition = 20;
+                };
+                
+                addHeader();
+                
+                // เพิ่มข้อมูลการลาทั้งหมด
+                this.leaves.forEach((leave, index) => {
+                    // ตรวจสอบว่าหน้าจุข้อมูลพอหรือไม่
+                    if (yPosition > 270) {
+                        doc.addPage();
+                        page++;
+                        addHeader();
+                    }
+                    
+                    doc.setFontSize(12);
+                    doc.text(`รายการที่ ${index + 1}: ${leave.employeeName} (${leave.employeeId})`, 20, yPosition);
+                    yPosition += 7;
+                    
+                    doc.setFontSize(10);
+                    doc.text(`ประเภทการลา: ${utils.getLeaveTypeText(leave.leaveType)}`, 25, yPosition);
+                    yPosition += 5;
+                    doc.text(`วันที่: ${utils.formatDate(leave.startDate)} - ${utils.formatDate(leave.endDate)} (${leave.daysCount} วัน)`, 25, yPosition);
+                    yPosition += 5;
+                    doc.text(`เหตุผล: ${leave.reason}`, 25, yPosition);
+                    yPosition += 5;
+                    doc.text(`สถานะ: ${utils.getStatusText(leave.status)}`, 25, yPosition);
+                    yPosition += 10;
+                    
+                    // เส้นคั่นระหว่างรายการ
+                    if (index < this.leaves.length - 1) {
+                        doc.line(20, yPosition - 2, 190, yPosition - 2);
+                        yPosition += 5;
+                    }
+                });
+                
+                // บันทึกไฟล์
+                doc.save('รายงานการลางาทั้งหมด.pdf');
+            }
+            
+            exportSinglePDF(id) {
+                const leave = this.leaves.find(l => l.id === id);
+                if (!leave) return;
+                
+                const { jsPDF } = window.jspdf;
+                const doc = new jsPDF();
+                
+                // หัวกระดาษ
+                doc.setFontSize(20);
+                doc.text("ใบขอลา", 105, 20, { align: 'center' });
+                
+                doc.setFontSize(12);
+                doc.text("บริษัท XYZ จำกัด", 105, 30, { align: 'center' });
+                doc.text("แบบฟอร์มขอลางาน", 105, 36, { align: 'center' });
+                
+                // ข้อมูลการลา
+                doc.setFontSize(11);
+                doc.text(`ชื่อ-นามสกุล: ${leave.employeeName}`, 20, 50);
+                doc.text(`รหัสพนักงาน: ${leave.employeeId}`, 20, 58);
+                doc.text(`วันที่เริ่มลา: ${utils.formatDate(leave.startDate)}`, 20, 66);
+                doc.text(`วันที่สิ้นสุดการลา: ${utils.formatDate(leave.endDate)}`, 20, 74);
+                doc.text(`จำนวนวันลา: ${leave.daysCount} วัน`, 20, 82);
+                doc.text(`ประเภทการลา: ${utils.getLeaveTypeText(leave.leaveType)}`, 20, 90);
+                doc.text(`เหตุผลการลา: ${leave.reason}`, 20, 98);
+                
+                // ลายเซ็น
+                doc.text("ลายเซ็นผู้ขออนุมัติ:", 30, 140);
+                doc.text("...................................................", 30, 150);
+                
+                doc.text("ลายเซ็นผู้อนุมัติ:", 130, 140);
+                doc.text("...................................................", 130, 150);
+                
+                doc.text(`(${leave.employeeName})`, 30, 160);
+                doc.text("(หัวหน้าแผนก)", 130, 160);
+                
+                doc.text(`วันที่ขออนุมัติ: ${utils.formatDate(leave.createdAt)}`, 20, 180);
+                doc.text(`สถานะ: ${utils.getStatusText(leave.status)}`, 20, 188);
+                
+                // บันทึกเป็นไฟล์
+                doc.save(`ใบขอลา-${leave.employeeName}-${leave.id}.pdf`);
+            }
+        }
+        
+        // เริ่มต้นระบบ
+        const dbManager = new DatabaseManager();
+        const leaveManager = new LeaveManager(dbManager);
+        
+        // ทำให้ leaveManager เป็น global สำหรับฟังก์ชันใน onclick
+        window.leaveManager = leaveManager;
+        
+        // ตั้งค่าวันเริ่มต้นและสิ้นสุดในฟอร์ม
+        const today = new Date();
+        const tomorrow = new Date();
+        tomorrow.setDate(today.getDate() + 1);
+        
+        const formatDateForInput = (date) => {
+            return date.toISOString().split('T')[0];
+        };
+        
+        document.getElementById('start-date').value = formatDateForInput(today);
+        document.getElementById('end-date').value = formatDateForInput(tomorrow);
+        
+        console.log("ระบบจัดการการลางานพร้อมใช้งานแล้ว!");
+    </script>
+</body>
+</html>
